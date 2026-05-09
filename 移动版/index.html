@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <title>Light-ResKAN Mobile</title>
   <meta name="description" content="Light-ResKAN 移动端静态演示，支持 FUSAR、MSTAR、SAR-ACD 三组样例切换、自定义图片上传与本地推理。">
-  <link rel="stylesheet" href="styles.css?v=20260509-2010">
+  <link rel="stylesheet" href="styles.css?v=20260509-2015">
   <script src="./assets/samples-manifest.js?v=20260509-1922"></script>
   <script src="./vendor/ort.wasm.min.js?v=20260509-1926"></script>
   <script>
@@ -155,7 +155,7 @@
     function updateScale() {
       const wrapper = document.getElementById('scale-wrapper');
       const baseWidth = 420;
-      const baseHeight = 768;
+      const baseHeight = 860;
       const scale = Math.min(window.innerWidth / baseWidth, window.innerHeight / baseHeight);
       wrapper.style.transform = `scale(${scale})`;
     }
