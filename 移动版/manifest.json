@@ -1,0 +1,71 @@
+{
+  "@platforms": [
+    "android",
+    "iPhone",
+    "iPad"
+  ],
+  "id": "io.dcloud.lightreskan",
+  "name": "Light-ResKAN",
+  "version": {
+    "name": "1.0.0",
+    "code": 100
+  },
+  "description": "Light-ResKAN 移动端本地推理演示 App，支持样例切换、图片上传与本地 ONNX/WASM 推理。",
+  "launch_path": "index.html",
+  "developer": {
+    "name": "",
+    "email": "",
+    "url": ""
+  },
+  "permissions": {
+    "Gallery": {
+      "description": "用于从系统相册或文件选择器选择待识别图片。"
+    }
+  },
+  "plus": {
+    "statusbar": {
+      "immersed": true,
+      "background": "#eef6fb",
+      "style": "dark"
+    },
+    "splashscreen": {
+      "alwaysShowBeforeRender": false,
+      "autoclose": true,
+      "waiting": false,
+      "delay": 0
+    },
+    "popGesture": "none",
+    "runmode": "normal",
+    "screenOrientation": [
+      "portrait-primary"
+    ],
+    "kernel": {
+      "ios": "WKWebview",
+      "android": "UIWebview"
+    },
+    "distribute": {
+      "android": {
+        "packagename": "com.lightreskan.mobile",
+        "permissions": [
+          "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>",
+          "<uses-permission android:name=\"android.permission.READ_MEDIA_IMAGES\"/>"
+        ],
+        "minSdkVersion": 23,
+        "targetSdkVersion": 35,
+        "abiFilters": [
+          "armeabi-v7a",
+          "arm64-v8a"
+        ],
+        "schemes": "lightreskan"
+      },
+      "ios": {
+        "appid": "",
+        "deploymentTarget": "12.0",
+        "privacyDescription": {
+          "NSPhotoLibraryUsageDescription": "需要访问相册以选择待识别图片。"
+        },
+        "urltypes": "lightreskan"
+      }
+    }
+  }
+}
