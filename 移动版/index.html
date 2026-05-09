@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <title>Light-ResKAN Mobile</title>
   <meta name="description" content="Light-ResKAN 移动端静态演示，支持 FUSAR、MSTAR、SAR-ACD 三组样例切换、自定义图片上传与本地推理。">
-  <link rel="stylesheet" href="styles.css?v=20260509-1945">
+  <link rel="stylesheet" href="styles.css?v=20260509-2010">
   <script src="./assets/samples-manifest.js?v=20260509-1922"></script>
   <script src="./vendor/ort.wasm.min.js?v=20260509-1926"></script>
   <script>
@@ -154,38 +154,15 @@
   <script>
     function updateScale() {
       const wrapper = document.getElementById('scale-wrapper');
-      const shell = wrapper && wrapper.querySelector('.mobile-shell');
-      if (!wrapper || !shell) {
-        return;
-      }
-
       const baseWidth = 420;
-      const baseHeight = 860;
-      const contentWidth = Math.max(baseWidth, shell.scrollWidth);
-      const contentHeight = Math.max(baseHeight, shell.scrollHeight);
-      const viewport = window.visualViewport;
-      const availableWidth = Math.max(1, viewport ? viewport.width : window.innerWidth);
-      const availableHeight = Math.max(1, viewport ? viewport.height : window.innerHeight);
-      const fitPadding = 0.985;
-      const scale = Math.min((availableWidth / contentWidth) * fitPadding, (availableHeight / contentHeight) * fitPadding, 1);
-
-      wrapper.style.width = `${contentWidth}px`;
-      wrapper.style.height = `${contentHeight}px`;
-      wrapper.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      const baseHeight = 768;
+      const scale = Math.min(window.innerWidth / baseWidth, window.innerHeight / baseHeight);
+      wrapper.style.transform = `scale(${scale})`;
     }
 
     window.addEventListener('resize', updateScale);
     window.addEventListener('orientationchange', updateScale);
-    window.addEventListener('load', updateScale);
-    requestAnimationFrame(updateScale);
-
-    const scaleObserver = new MutationObserver(() => requestAnimationFrame(updateScale));
-    scaleObserver.observe(document.querySelector('.mobile-shell'), {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      characterData: true,
-    });
+    updateScale();
   </script>
 </body>
 </html>
