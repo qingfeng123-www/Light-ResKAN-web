@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Light-ResKAN Multi-Dataset Demo</title>
+  <meta name="description" content="Light-ResKAN 的三数据集静态网页演示，支持 FUSAR、MSTAR、SAR-ACD 样例切换和自定义图片上传。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20250509-1534">
+  <script src="./assets/samples-manifest.js?v=20250509-1534"></script>
+  <script src="./vendor/ort-wasm-data.js?v=20250509-1534"></script>
+  <script src="./assets/model/model-data.js?v=20250509-1534"></script>
+  <script>
+    window.__ortReady = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = './vendor/ort.wasm.min.js?v=20250509-1534';
+      script.onload = () => {
+        // Force ort to use the base64 Wasm file instead of fetching
+        if (window.ort && window.ORT_WASM_B64) {
+          ort.env.wasm.numThreads = 1;
+          ort.env.wasm.simd = false; // Disable SIMD and threading to only require standard ort-wasm.wasm
+          ort.env.wasm.wasmPaths = {
+            'ort-wasm.wasm': 'data:application/wasm;base64,' + window.ORT_WASM_B64
+          };
+        }
+        resolve(window.ort || null);
+      };
+      script.onerror = () => reject(new Error('ONNX Runtime 加载失败'));
+      document.head.appendChild(script);
+    });
+  </script>
+</head>
+<body>
+  <div id="scale-wrapper">
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">Multi-Dataset SAR Classifier</p>
+        <h1>Light-ResKAN</h1>
+        <p class="hero-text">
+          单屏可部署演示版。支持 FUSAR、MSTAR、SAR-ACD 三组样例与自定义图片分类，结果实时返回并显示推理耗时。
+        </p>
+      </div>
+      <div class="meta-grid">
+        <article class="meta-card">
+          <span>模型名字</span>
+          <strong>Light-ResKAN</strong>
+        </article>
+        <article class="meta-card">
+          <span>参数量</span>
+          <strong>0.82M</strong>
+        </article>
+        <article class="meta-card">
+          <span>模型大小</span>
+          <strong>2.41MB</strong>
+        </article>
+      </div>
+    </header>
+
+    <main class="content-grid single-screen">
+      <section class="panel panel-gallery">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Curated Samples</p>
+            <h2 id="sampleSectionTitle">样例</h2>
+            <p id="sampleSectionSubtitle" class="section-subtitle">请先选择一个数据集。</p>
+          </div>
+          <button id="randomSampleBtn" class="ghost-button" type="button">随机选择一张</button>
+        </div>
+        <div id="datasetSwitcher" class="dataset-switcher"></div>
+        <div id="sampleGrid" class="sample-grid"></div>
+      </section>
+
+      <section class="panel panel-workbench">
+        <div class="panel-header compact">
+          <div>
+            <p class="panel-kicker">Inference Console</p>
+            <h2>选择样例或上传图片</h2>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-stage">
+            <img id="previewImage" alt="当前待识别图片预览">
+            <div id="previewPlaceholder" class="preview-placeholder">
+              <span>等待选择图片</span>
+              <small>点击左侧样例，或上传你自己的图片</small>
+            </div>
+          </div>
+          <div class="preview-meta">
+            <div>
+              <span>当前来源</span>
+              <strong id="currentSource">未选择</strong>
+            </div>
+            <div>
+              <span>真实类别</span>
+              <strong id="currentLabel">未知</strong>
+            </div>
+          </div>
+        </div>
+
+        <label class="upload-box" for="uploadInput">
+          <input id="uploadInput" type="file" accept="image/*">
+          <span>上传自己的图片</span>
+          <small>支持 JPG、PNG、WebP 等常见格式</small>
+        </label>
+
+        <div class="action-row">
+          <button id="runBtn" class="primary-button" type="button">运行分类</button>
+          <button id="resetBtn" class="secondary-button" type="button">重置选择</button>
+        </div>
+
+        <div class="status-strip">
+          <div>
+            <span>模型状态</span>
+            <strong id="modelStatus">未加载</strong>
+          </div>
+          <div>
+            <span>运行时间</span>
+            <strong id="runtimeValue">--</strong>
+          </div>
+        </div>
+
+        <div class="result-panel" aria-live="polite" aria-atomic="true">
+          <div class="result-main">
+            <p class="panel-kicker">Classification Result</p>
+            <h3 id="resultLabel">等待运行</h3>
+            <p id="resultConfidence" class="confidence-text">请选择一张图片后点击“运行分类”。</p>
+          </div>
+          <div id="topPredictions" class="prediction-list" aria-label="前三类预测结果"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  </div>
+
+  <script src="app.js?v=20250509-1534" defer></script>
+  <script>
+    // 宽屏场景始终保持单屏缩放，避免短高度窗口退回整页滚动布局。
+    // 仅在窄屏设备上切换到响应式模式，保证移动端可读性。
+    function updateScale() {
+      const body = document.body;
+      const wrapper = document.getElementById('scale-wrapper');
+      const baseWidth = 1480; 
+      const baseHeight = 880; 
+
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+
+      const useResponsiveMode = windowWidth <= 980;
+      body.classList.toggle('responsive-mode', useResponsiveMode);
+
+      if (useResponsiveMode) {
+        wrapper.style.transform = 'none';
+        wrapper.style.width = '100%';
+        wrapper.style.height = 'auto';
+        return;
+      }
+
+      // 寻找最短短板进行缩放
+      const scaleX = windowWidth / baseWidth;
+      const scaleY = windowHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      // 计算完全铺满当前屏幕所需要的虚拟宽和高，彻底消除四周留白
+      const logicalWidth = windowWidth / scale;
+      const logicalHeight = windowHeight / scale;
+
+      wrapper.style.transform = `scale(${scale})`;
+      wrapper.style.width = `${logicalWidth}px`;
+      wrapper.style.height = `${logicalHeight}px`;
+    }
+
+    window.addEventListener('resize', updateScale);
+    updateScale();
+  </script>
+</body>
+</html>

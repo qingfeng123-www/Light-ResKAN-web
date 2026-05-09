@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Light-ResKAN Mobile</title>
+  <meta name="description" content="Light-ResKAN 移动端静态演示，支持 FUSAR、MSTAR、SAR-ACD 三组样例切换、自定义图片上传与本地推理。">
+  <link rel="stylesheet" href="styles.css?v=20260509-1945">
+  <script src="./assets/samples-manifest.js?v=20260509-1922"></script>
+  <script src="./vendor/ort.wasm.min.js?v=20260509-1926"></script>
+  <script>
+    window.__ortReady = new Promise((resolve, reject) => {
+      if (!window.ort) {
+        reject(new Error('ONNX Runtime 加载失败'));
+        return;
+      }
+
+      ort.env.wasm.numThreads = 1;
+      ort.env.wasm.simd = true;
+      ort.env.wasm.proxy = false;
+      ort.env.wasm.wasmPaths = {
+        mjs: new URL('./vendor/ort-wasm-simd-threaded.mjs', window.location.href).href,
+        wasm: new URL('./vendor/ort-wasm-simd-threaded.wasm', window.location.href).href,
+      };
+      resolve(window.ort);
+    });
+  </script>
+</head>
+<body>
+  <div id="scale-wrapper">
+    <div class="mobile-shell">
+      <header class="hero-card panel">
+        <div class="hero-orb hero-orb-left"></div>
+        <div class="hero-orb hero-orb-right"></div>
+        <div class="hero-headline">
+          <div>
+            <p class="eyebrow">Mobile Inference Console</p>
+            <h1>Light-ResKAN</h1>
+          </div>
+          <!-- <div class="hero-chip">
+            <span>ONNX</span>
+            <strong>Local</strong>
+          </div> -->
+        </div>
+        <!-- <p class="hero-text">单屏移动端推理页。所有资源与运行时均从当前文件夹加载，支持三组样例切换、自定义图片上传与前三类输出。</p> -->
+        <div class="meta-ribbon">
+          <article class="meta-card">
+            <span>参数量</span>
+            <strong>0.82M</strong>
+          </article>
+          <article class="meta-card">
+            <span>模型大小</span>
+            <strong>2.41MB</strong>
+          </article>
+          <article class="meta-card">
+            <span>结果输出</span>
+            <strong>Top 3</strong>
+          </article>
+        </div>
+      </header>
+
+      <section class="panel toolbar-panel">
+        <div class="toolbar-main">
+          <div class="toolbar-copy">
+            <p class="panel-kicker">Dataset Switch</p>
+            <h2 id="sampleSectionTitle">样例库</h2>
+            <p id="sampleSectionSubtitle" class="section-subtitle">请先选择一个数据集。</p>
+          </div>
+          <button id="randomSampleBtn" class="ghost-button" type="button">随机样例</button>
+        </div>
+        <div id="datasetSwitcher" class="dataset-switcher"></div>
+      </section>
+
+      <section class="panel gallery-panel">
+        <div class="section-head gallery-head">
+          <div>
+            <p class="panel-kicker">Curated Samples</p>
+            <h2>横向选择样例</h2>
+          </div>
+        </div>
+        <div id="sampleGrid" class="sample-grid"></div>
+      </section>
+
+      <main class="main-grid">
+        <section class="panel preview-panel">
+          <div class="section-head compact-head">
+            <div>
+              <p class="panel-kicker">Preview</p>
+              <h2>当前待识别图片</h2>
+            </div>
+          </div>
+          <div class="preview-card">
+            <div class="preview-stage">
+              <img id="previewImage" alt="当前待识别图片预览">
+              <div id="previewPlaceholder" class="preview-placeholder">
+                <span>等待选择图片</span>
+                <small>点击右侧样例或上传本地图片</small>
+              </div>
+            </div>
+            <div class="preview-meta">
+              <div>
+                <span>当前来源</span>
+                <strong id="currentSource">未选择</strong>
+              </div>
+              <div>
+                <span>真实类别</span>
+                <strong id="currentLabel">未知</strong>
+              </div>
+            </div>
+          </div>
+          <div class="utility-row">
+            <label class="upload-box" for="uploadInput">
+              <input id="uploadInput" type="file" accept="image/*">
+              <span>上传自己的图片</span>
+              <small>支持 JPG、PNG、WebP</small>
+            </label>
+            <div class="action-cluster">
+              <button id="runBtn" class="primary-button" type="button">运行分类</button>
+              <button id="resetBtn" class="secondary-button" type="button">重置选择</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-column">
+          <section class="panel result-panel" aria-live="polite" aria-atomic="true">
+            <div class="section-head compact-head">
+              <div>
+                <p class="panel-kicker">Classification Result</p>
+                <h2 id="resultLabel">等待运行</h2>
+                <p id="resultConfidence" class="confidence-text">请选择一张图片后点击“运行分类”。</p>
+              </div>
+            </div>
+            <div class="status-strip">
+              <div>
+                <span>模型状态</span>
+                <strong id="modelStatus">未加载</strong>
+              </div>
+              <div>
+                <span>运行时间</span>
+                <strong id="runtimeValue">--</strong>
+              </div>
+            </div>
+            <div id="topPredictions" class="prediction-list" aria-label="前三类预测结果"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js?v=20260509-1926" defer></script>
+  <script>
+    function updateScale() {
+      const wrapper = document.getElementById('scale-wrapper');
+      const shell = wrapper && wrapper.querySelector('.mobile-shell');
+      if (!wrapper || !shell) {
+        return;
+      }
+
+      const baseWidth = 420;
+      const baseHeight = 860;
+      const contentWidth = Math.max(baseWidth, shell.scrollWidth);
+      const contentHeight = Math.max(baseHeight, shell.scrollHeight);
+      const viewport = window.visualViewport;
+      const availableWidth = Math.max(1, viewport ? viewport.width : window.innerWidth);
+      const availableHeight = Math.max(1, viewport ? viewport.height : window.innerHeight);
+      const fitPadding = 0.985;
+      const scale = Math.min((availableWidth / contentWidth) * fitPadding, (availableHeight / contentHeight) * fitPadding, 1);
+
+      wrapper.style.width = `${contentWidth}px`;
+      wrapper.style.height = `${contentHeight}px`;
+      wrapper.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    window.addEventListener('resize', updateScale);
+    window.addEventListener('orientationchange', updateScale);
+    window.addEventListener('load', updateScale);
+    requestAnimationFrame(updateScale);
+
+    const scaleObserver = new MutationObserver(() => requestAnimationFrame(updateScale));
+    scaleObserver.observe(document.querySelector('.mobile-shell'), {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true,
+    });
+  </script>
+</body>
+</html>
