@@ -799,9 +799,8 @@ body {
 }
 
 body {
-  display: grid;
-  place-items: center;
-  padding: max(0px, env(safe-area-inset-top, 0px)) 0 max(0px, env(safe-area-inset-bottom, 0px));
+  display: block;
+  padding: 0;
 }
 
 body::before {
@@ -810,10 +809,12 @@ body::before {
 }
 
 #scale-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
   width: 420px;
   height: 860px;
   transform-origin: center center;
-  flex: 0 0 auto;
 }
 
 .mobile-shell {
@@ -822,7 +823,7 @@ body::before {
   min-height: 860px;
   padding: 12px 8px 12px;
   display: grid;
-  grid-template-rows: 120px 116px 140px minmax(0, 1fr);
+  grid-template-rows: 112px 108px 130px minmax(0, 1fr);
   gap: 8px;
   overflow: hidden;
 }
@@ -835,7 +836,7 @@ body::before {
 }
 
 .hero-card {
-  padding: 15px 13px 11px;
+  padding: 13px 13px 10px;
   background:
     radial-gradient(circle at 91% -8%, rgba(255, 255, 255, 0.24), transparent 32%),
     radial-gradient(circle at 8% 110%, rgba(93, 184, 239, 0.28), transparent 38%),
@@ -870,7 +871,7 @@ body::before {
 
 h1 {
   max-width: none;
-  font-size: 1.9rem;
+  font-size: 1.78rem;
   line-height: 0.96;
 }
 
@@ -880,11 +881,11 @@ h1 {
 
 .meta-ribbon {
   gap: 7px;
-  margin-top: 12px;
+  margin-top: 9px;
 }
 
 .meta-card {
-  padding: 7px 8px;
+  padding: 6px 8px;
   border-radius: 14px;
 }
 
@@ -906,7 +907,7 @@ h1 {
 }
 
 .toolbar-panel {
-  padding: 10px 10px 16px;
+  padding: 9px 10px 14px;
 }
 
 .toolbar-main {
@@ -941,14 +942,14 @@ h1 {
 }
 
 .dataset-tab {
-  min-height: 36px;
-  padding: 7px 5px;
+  min-height: 34px;
+  padding: 6px 5px;
   border-radius: 14px;
   font-size: 0.78rem;
 }
 
 .gallery-panel {
-  padding: 11px 10px 10px;
+  padding: 10px;
 }
 
 .gallery-head {
@@ -1042,7 +1043,7 @@ h1 {
 }
 
 .preview-stage {
-  height: 154px;
+  height: 138px;
   padding: 9px;
 }
 
@@ -1122,7 +1123,7 @@ h1 {
 }
 
 .upload-box {
-  min-height: 42px;
+  min-height: 40px;
   padding: 7px 9px 7px 40px;
   border-radius: 14px;
 }
@@ -1155,7 +1156,7 @@ h1 {
 
 .primary-button,
 .secondary-button {
-  min-height: 40px;
+  min-height: 38px;
   padding: 9px 7px;
   border-radius: 14px;
   font-size: 0.74rem;
