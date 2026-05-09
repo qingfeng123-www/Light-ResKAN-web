@@ -801,6 +801,7 @@ body {
 body {
   display: grid;
   place-items: center;
+  padding: max(0px, env(safe-area-inset-top, 0px)) 0 max(0px, env(safe-area-inset-bottom, 0px));
 }
 
 body::before {
@@ -812,6 +813,7 @@ body::before {
   width: 420px;
   height: 860px;
   transform-origin: center center;
+  flex: 0 0 auto;
 }
 
 .mobile-shell {
